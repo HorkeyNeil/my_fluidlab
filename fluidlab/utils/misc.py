@@ -23,11 +23,16 @@ def eval_str(x):
     else:
         return x
 def is_on_server():
-    hostname = socket.gethostname()
+    """Headless / no-GUI mode: skip renderer and interactive policies (see fluid_env, solver, recorder)."""
+    flag = os.environ.get('FLUIDLAB_HEADLESS', '').strip().lower()
+    if flag in ('1', 'true', 'yes', 'on'):
+        return True
+    hostname = socket.gethostname().lower()
     if 'matrix' in hostname:
         return True
-    else:
-        return False
+    if 'autodl' in hostname:
+        return True
+    return False
 
 def alpha_to_transparency(color):
     return np.array([color[0], color[1], color[2], 1.0 - color[3]])
